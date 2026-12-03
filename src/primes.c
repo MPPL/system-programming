@@ -34,7 +34,7 @@ static int send_value(pid_t parent, int sig, int value) {
     }
 }
 
-static void child_work(int low, int high, pid_t parent) {
+static void child(int low, int high, pid_t parent) {
     int count = 0;
     for (int x = low; x <= high; ++x) {
         if (is_prime(x)) {
@@ -95,7 +95,7 @@ int main(int argc, char **argv) {
             perror("fork");
             break;
         }
-        if (pid == 0) child_work((int)lo, (int)hi, getppid());
+        if (pid == 0) child((int)lo, (int)hi, getppid());
         pids[i] = pid;
         ++created;
     }
