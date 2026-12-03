@@ -12,7 +12,7 @@
 #define EATING   2
 
 static int random_seconds(void) {
-    return rand() % 6; /* 0..5 seconds */
+    return rand() % 6;
 }
 
 static void philosopher(int id, pid_t waiter, int rounds) {
@@ -68,10 +68,10 @@ static void remove_queue_item(int queue[], int *count, int position) {
     --(*count);
 }
 
-static void waiter_schedule(int queue[], int *qcount, int state[],
+static void waiter_schedule(int queue[], int *queue_c, int state[],
                             int fork_busy[], pid_t pids[]) {
     int i = 0;
-    while (i < *qcount) {
+    while (i < *queue_c) {
         int id = queue[i];
         int left = id;
         int right = (id + 1) % PHILOSOPHERS;
@@ -81,7 +81,7 @@ static void waiter_schedule(int queue[], int *qcount, int state[],
             if (kill(pids[id], SIGRTMIN + 2) < 0) {
                 perror("waiter: kill grant");
             }
-            remove_queue_item(queue, qcount, i);
+            remove_queue_item(queue, queue_c, i);
         } else {
             ++i;
         }
@@ -104,7 +104,7 @@ int main(int argc, char **argv) {
         rounds = (int)v;
     }
     if (SIGRTMIN + 3 > SIGRTMAX) {
-        fprintf(stderr, "This system does not provide enough real-time signals.\n");
+        fprintf(stderr, "not enough real-time signals.\n");
         return 1;
     }
 
@@ -136,7 +136,7 @@ int main(int argc, char **argv) {
     int state[PHILOSOPHERS] = { THINKING, THINKING, THINKING, THINKING, THINKING };
     int fork_busy[PHILOSOPHERS] = { 0, 0, 0, 0, 0 };
     int queue[PHILOSOPHERS];
-    int qcount = 0;
+    int queue_c = 0;
     int finished = 0;
 
     while (finished < PHILOSOPHERS) {
@@ -152,9 +152,9 @@ int main(int argc, char **argv) {
         if (id < 0 || id >= PHILOSOPHERS) continue;
 
         if (sig == SIGRTMIN) {
-            if (state[id] == THINKING && qcount < PHILOSOPHERS) {
+            if (state[id] == THINKING && queue_c < PHILOSOPHERS) {
                 state[id] = HUNGRY;
-                queue[qcount++] = id;
+                queue[queue_c++] = id;
             }
         } else if (sig == SIGRTMIN + 1) {
             int left = id;
@@ -165,7 +165,7 @@ int main(int argc, char **argv) {
             ++finished;
         }
 
-        waiter_schedule(queue, &qcount, state, fork_busy, pids);
+        waiter_schedule(queue, &queue_c, state, fork_busy, pids);
     }
 
     int errors = 0;
