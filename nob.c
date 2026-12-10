@@ -126,6 +126,8 @@ static bool load_config(){
 }
 
 int main(int argc, char** argv){
+
+    printf("\n");
     
     NOB_GO_REBUILD_URSELF(argc, argv);
 
@@ -162,14 +164,15 @@ int main(int argc, char** argv){
     
     char* program_src = NULL;
     char* build_path = NULL;
+    if(!nob_mkdir_if_not_exists(nob_temp_sprintf(BUILD_FOLDER"/section%zu", config.section))) return 1;
     for(int i = 0; i < config.program_id_range; ++i){
         program_src = config.name_only ? 
             nob_temp_sprintf(PROGRAM_SRC"/section%zu/%s.c", config.section, config.filename) :
             nob_temp_sprintf(PROGRAM_SRC"/section%zu/%s%zu.c", config.section, config.filename, config.program_id + i);
         
         build_path = config.name_only ? 
-            nob_temp_sprintf(BUILD_FOLDER"/S%zu_%s", config.section, config.filename) :
-            nob_temp_sprintf(BUILD_FOLDER"/S%zu_%s%zu", config.section, config.filename, config.program_id + i);
+            nob_temp_sprintf(BUILD_FOLDER"/section%zu/%s", config.section, config.filename) :
+            nob_temp_sprintf(BUILD_FOLDER"/section%zu/%s%zu", config.section, config.filename, config.program_id + i);
 
         if(access(program_src, F_OK)){
             nob_log(NOB_ERROR, "Could not find `%s` to compile! skipping...", program_src);
